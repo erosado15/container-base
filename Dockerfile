@@ -1,5 +1,5 @@
 FROM alpine:3.19
-RUN apk add --no-cache bash coreutils procps netcat-openbsd
+RUN apk add --no-cache bash coreutils procps curl jq
 WORKDIR /
 COPY probe.sh /probe.sh
 RUN chmod +x /probe.sh
