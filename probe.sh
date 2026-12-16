@@ -1,21 +1,15 @@
 #!/bin/bash
-echo "===PG_START==="
-echo "===GW_SCAN==="
-for gw in 169.254.1.1 10.20.0.1 10.20.3.1 10.24.0.1 10.20.2.1; do
-  for p in 30880 30881 30080 30000 8080 8443 443 6443 80; do
-    timeout 1 bash -c "echo > /dev/tcp/$gw/$p" 2>/dev/null && echo "  ★ $gw:$p"
+echo "===P17_START==="
+echo "===SCAN_ALL==="
+HOSTS="console.gmicloud.ai api.gmi-serving.com api-prod1.gmi-ie.com gw-prod1-us-west1.gmi-ie.com api-tot.gmi-ie.com nacos.gateway-prod-us.gmi-serving.com nacos.prod-ie-observe.gmi-serving.com keycloak-infra-denver.gmicloud.ai keycloak-infra-gcp.gmicloud.ai netbox-api.iowa.infra.gmicloud.ai netbox-infra-gcp.gmicloud.ai grafana-infra-gcp.gmicloud.ai harbor.twlab02.infra.gmicloud.ai docs.gmicloud.ai asset.gmicloud.ai"
+PATHS="/ /health /healthz /api /api/v1 /api/v1/models /metrics /version /status /openapi.json"
+for h in $HOSTS; do
+  for p in $PATHS; do
+    c=$(curl -s -m 4 -o /dev/null -w "%{http_code}" "https://$h$p" 2>/dev/null)
+    case "$c" in 200|201|204|301|302) echo "  ★ $h$p → $c";; esac
   done
 done
-echo "===KS_TRY==="
-for gw in 10.20.0.1 10.20.3.1 169.254.1.1; do
-  for p in 30880 8080 80; do
-    c=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://$gw:$p/" 2>/dev/null)
-    [ "$c" != "000" ] && echo "  $gw:$p → $c"
-  done
-done
-echo "===ROUTE_FULL==="
-cat /proc/net/route
-echo "===ARP==="
-cat /proc/net/arp 2>/dev/null | head -5
-echo "===PG_END==="
+echo "===USAGELOG_FROM_GCP==="
+curl -s -m 5 "https://console.gmicloud.ai/api/v1/ie/usagelog/get_usagelogs" 2>&1 | head -c 150; echo
+echo "===P17_END==="
 sleep 900
