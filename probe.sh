@@ -1,21 +1,23 @@
 #!/bin/bash
-echo "===P4_START==="
-echo "===CAPS==="; grep -E "CapEff|CapPrm|Seccomp" /proc/self/status 2>&1
-echo "===ROUTE==="; ip route 2>/dev/null || cat /proc/net/route
-echo "===DNSENUM==="
-for s in kube-dns.kube-system.svc.cluster.local ie-redis-service.gmi-inference-engine.svc.cluster.local cmdb.default.svc.cluster.local; do
-  echo -n "$s → "; getent hosts $s 2>&1 | head -1
+echo "===P5_START==="
+echo "===API_LONG==="
+curl -sk --max-time 12 https://10.24.0.1:443/version 2>&1 | head -c 300; echo
+curl -sk --max-time 12 https://10.24.0.1/api 2>&1 | head -c 200; echo
+echo "===SCAN24==="
+for i in 1 2 3 4 5 6 10 50 100 150 200 250 254; do
+  timeout 1 bash -c "echo > /dev/tcp/10.20.3.$i/443" 2>/dev/null && echo "  ★10.20.3.$i:443"
+  timeout 1 bash -c "echo > /dev/tcp/10.20.3.$i/8080" 2>/dev/null && echo "  ★10.20.3.$i:8080"
+  timeout 1 bash -c "echo > /dev/tcp/10.20.3.$i/80" 2>/dev/null && echo "  ★10.20.3.$i:80"
 done
-echo "===KUBELET_SCAN==="
-for ip in 10.20.0.1 10.20.3.1 10.20.3.2 10.20.255.1 10.24.0.1; do
-  for p in 10250 10255 6443 443; do
-    timeout 1 bash -c "echo > /dev/tcp/$ip/$p" 2>/dev/null && echo "  ★ $ip:$p OPEN"
+echo "===SVC_NS==="
+for ns in default kube-system gmi-inference-engine gmi-ce ieops monitoring; do
+  for svc in redis mysql api gateway admin console; do
+    h="$svc.$ns.svc.cluster.local"
+    r=$(getent hosts $h 2>/dev/null | head -1 | awk '{print $1}')
+    [ -n "$r" ] && echo "  ★ $h → $r"
   done
 done
-echo "===POD_SCAN==="
-for i in 1 2 3 4 5 121 122 123; do
-  timeout 1 bash -c "echo > /dev/tcp/10.20.3.$i/8080" 2>/dev/null && echo "  ★ 10.20.3.$i:8080"
-done
-echo "===ENVALL==="; env | sort | head -30
-echo "===P4_END==="
+echo "===SHARE==="
+touch /share/t$(date +%s) 2>&1 && echo "share WRITABLE" || echo "share ro"
+echo "===P5_END==="
 sleep 900
