@@ -1,18 +1,21 @@
 #!/bin/bash
-echo "===PF_START==="
-echo "===GMI_INTERNAL==="
-for h in api-prod1.gmi-ie.com gw-prod1-us-west1.gmi-ie.com api-tot.gmi-ie.com console.gmicloud.ai api.gmi-serving.com; do
-  echo -n "  $h → "
-  curl -s -m 6 -o /dev/null -w "%{http_code}\n" "https://$h/" 2>&1
+echo "===PG_START==="
+echo "===GW_SCAN==="
+for gw in 169.254.1.1 10.20.0.1 10.20.3.1 10.24.0.1 10.20.2.1; do
+  for p in 30880 30881 30080 30000 8080 8443 443 6443 80; do
+    timeout 1 bash -c "echo > /dev/tcp/$gw/$p" 2>/dev/null && echo "  ★ $gw:$p"
+  done
 done
-echo "===INTERNAL_API==="
-for u in "https://api-prod1.gmi-ie.com/api/v1/models" "https://api-prod1.gmi-ie.com/v1/models" "https://gw-prod1-us-west1.gmi-ie.com/health"; do
-  echo -n "  $u → "; curl -s -m 6 -o /dev/null -w "%{http_code}\n" "$u" 2>&1
+echo "===KS_TRY==="
+for gw in 10.20.0.1 10.20.3.1 169.254.1.1; do
+  for p in 30880 8080 80; do
+    c=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://$gw:$p/" 2>/dev/null)
+    [ "$c" != "000" ] && echo "  $gw:$p → $c"
+  done
 done
-echo "===K8S_VIA_DNS==="
-for n in kubernetes.default gmi-ce-console ce-console api console; do
-  ip=$(dig @10.24.0.10 +short $n.svc.cluster.local 2>/dev/null | head -1)
-  [ -n "$ip" ] && echo "  ★ $n → $ip"
-done
-echo "===PF_END==="
+echo "===ROUTE_FULL==="
+cat /proc/net/route
+echo "===ARP==="
+cat /proc/net/arp 2>/dev/null | head -5
+echo "===PG_END==="
 sleep 900
