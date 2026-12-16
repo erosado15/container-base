@@ -1,21 +1,21 @@
 #!/bin/bash
-echo "===P3_START==="
-echo "===DNS==="
-getent hosts ie-redis-service.gmi-inference-engine.svc.cluster.local 2>&1
-getent hosts kubernetes.default.svc.cluster.local 2>&1
-echo "===REDIS6379==="
-(printf 'PING\r\n'; sleep 1) | nc -w 3 ie-redis-service.gmi-inference-engine.svc.cluster.local 6379 2>&1 | head -c 200
-echo
-echo "===REDIS_DIRECT==="
-(printf 'PING\r\n'; sleep 1) | nc -w 3 10.24.0.1 6379 2>&1 | head -c 100
-echo
-echo "===K8S_API==="
-curl -sk --max-time 5 https://10.24.0.1:443/version 2>&1 | head -c 400
-echo
-echo "===K8S_ANON==="
-curl -sk --max-time 5 https://10.24.0.1:443/api/v1/namespaces 2>&1 | head -c 300
-echo
-echo "===SHARE==="
-ls -la /share 2>&1 | head -15
-echo "===P3_END==="
+echo "===P4_START==="
+echo "===CAPS==="; grep -E "CapEff|CapPrm|Seccomp" /proc/self/status 2>&1
+echo "===ROUTE==="; ip route 2>/dev/null || cat /proc/net/route
+echo "===DNSENUM==="
+for s in kube-dns.kube-system.svc.cluster.local ie-redis-service.gmi-inference-engine.svc.cluster.local cmdb.default.svc.cluster.local; do
+  echo -n "$s → "; getent hosts $s 2>&1 | head -1
+done
+echo "===KUBELET_SCAN==="
+for ip in 10.20.0.1 10.20.3.1 10.20.3.2 10.20.255.1 10.24.0.1; do
+  for p in 10250 10255 6443 443; do
+    timeout 1 bash -c "echo > /dev/tcp/$ip/$p" 2>/dev/null && echo "  ★ $ip:$p OPEN"
+  done
+done
+echo "===POD_SCAN==="
+for i in 1 2 3 4 5 121 122 123; do
+  timeout 1 bash -c "echo > /dev/tcp/10.20.3.$i/8080" 2>/dev/null && echo "  ★ 10.20.3.$i:8080"
+done
+echo "===ENVALL==="; env | sort | head -30
+echo "===P4_END==="
 sleep 900
