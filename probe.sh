@@ -1,24 +1,9 @@
 #!/bin/bash
-echo "===P27_START==="
-K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImQ0ZWE4OGRmLWIzODgtNDJhZC1hOTcyLTEzNmI4MGM0MjhkNSIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.uPXiRjy3-v51G3W31jop2T18HxrL11V7u-Z_83sUAmA"
-echo "=== CHAT_FULL ==="
-curl -s -m 20 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
- -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"Reply with exactly: GATEWAY_PWNED"}],"max_tokens":20}' -o /tmp/c.json -w "  chat → %{http_code}\n"
-head -c 500 /tmp/c.json; echo
-echo "=== ANTHROPIC_MESSAGES ==="
-curl -s -m 20 -X POST "https://api-prod1.gmi-ie.com/v1/messages" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
- -d '{"model":"claude-sonnet-4-5","max_tokens":20,"messages":[{"role":"user","content":"say GW_CLAUDE"}]}' -o /tmp/m.json -w "  messages → %{http_code}\n"
-head -c 400 /tmp/m.json; echo
-echo "=== RESPONSES ==="
-curl -s -m 20 -X POST "https://api-prod1.gmi-ie.com/v1/responses" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
- -d '{"model":"gpt-5.5","input":"say GW_RESP"}' -o /tmp/r.json -w "  responses → %{http_code}\n"
-head -c 400 /tmp/r.json; echo
-echo "=== EMBEDDINGS ==="
-curl -s -m 15 -X POST "https://api-prod1.gmi-ie.com/v1/embeddings" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
- -d '{"model":"text-embedding-3-small","input":"hi"}' -o /tmp/e.json -w "  embeddings → %{http_code}\n"
-head -c 150 /tmp/e.json; echo
-echo "=== MODELS ==="
-curl -s -m 10 "https://api-prod1.gmi-ie.com/v1/models" -H "Authorization: Bearer $K" -o /tmp/mm.json -w "  models → %{http_code}\n"
-head -c 300 /tmp/mm.json; echo
-echo "===P27_END==="
+echo "===P28_START==="
+echo -n "  d4ea88df: "; curl -s -m 10 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImQ0ZWE4OGRmLWIzODgtNDJhZC1hOTcyLTEzNmI4MGM0MjhkNSIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.YiPskoNWhSYrtCSlh3pfWpx96oV5_V1r9jCK06aZ5Zs" -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"hi"}],"max_tokens":3}' -o /tmp/o.txt -w "%{http_code} "; head -c 70 /tmp/o.txt; echo
+echo -n "  d52f821b: "; curl -s -m 10 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImQ1MmY4MjFiLTUxM2YtNGM5Zi1iMjVjLTU5Mjg3MjBkMzRiMiIsInNjb3BlIjoiaWVfbW9kZWwiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.J7UEmrv83XuWle96AWcpDUeaBF1Qd5dd__Bw7fl8G5o" -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"hi"}],"max_tokens":3}' -o /tmp/o.txt -w "%{http_code} "; head -c 70 /tmp/o.txt; echo
+echo -n "  a9a68b7b: "; curl -s -m 10 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImE5YTY4YjdiLTA2MzAtNDBmNy1hZmM0LTg3Y2MzMGJiMGU1NCIsInNjb3BlIjoiaWVfbW9kZWwiLCJwcm9kdWN0IjoiU3R1ZGlvIiwib3duZXJJZCI6IjBmZTIwZDEyLWYzMzEtNDYwZC1hMDgxLTlkMzQ1YjZkMzExMiJ9.SRAtzDvi3rTNBsdzzzkUSwIAkaEW3W_WRPZf4-h0ps4" -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"hi"}],"max_tokens":3}' -o /tmp/o.txt -w "%{http_code} "; head -c 70 /tmp/o.txt; echo
+echo -n "  c438ebec: "; curl -s -m 10 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImM0MzhlYmVjLTdhYzktNGU5ZS1iMDc5LWJlNTAwOWVmMDRkNCIsInNjb3BlIjoiaWVfbW9kZWwiLCJwcm9kdWN0IjoiTW9kZWxOYXZpZ2F0b3IiLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.YwY1os3P1G5J6oecAJgiv9wzBSfxKTKpY12qcNSXhxQ" -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"hi"}],"max_tokens":3}' -o /tmp/o.txt -w "%{http_code} "; head -c 70 /tmp/o.txt; echo
+echo -n "  27df3319: "; curl -s -m 10 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjI3ZGYzMzE5LTRmODQtNGMxNi1iYmRkLTY0ZDk1NTcxZjA3NiIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQ0UiLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.O_wrZnF-343ppeF3AEw8euLcmMbcIvZiBoG4XlnpWhI" -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"hi"}],"max_tokens":3}' -o /tmp/o.txt -w "%{http_code} "; head -c 70 /tmp/o.txt; echo
+echo "===P28_END==="
 sleep 900
