@@ -1,15 +1,23 @@
 #!/bin/bash
-echo "===P30_START==="
-K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImQ0ZWE4OGRmLWIzODgtNDJhZC1hOTcyLTEzNmI4MGM0MjhkNSIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.uPXiRjy3-v51G3W31jop2T18HxrL11V7u-Z_83sUAmA"
-echo "=== DNS ==="
-getent ahostsv4 api-prod1.gmi-ie.com | awk '{print $1}' | sort -u
-echo "=== 20 ROUNDS ==="
-OK=0; BAD=0
-for i in $(seq 1 20); do
-  c=$(curl -s -m 12 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
-   -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"Reply exactly: GW_HIT"}],"max_tokens":16}' -o /tmp/o$i.json -w "%{http_code}")
-  if [ "$c" = "200" ]; then OK=$((OK+1)); echo "  [$i] 200 $(head -c 120 /tmp/o$i.json)"; else BAD=$((BAD+1)); echo "  [$i] $c"; fi
-done
-echo "RESULT: 200=$OK  non200=$BAD"
-echo "===P30_END==="
+echo "===P31_START==="
+K=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImQ0ZWE4OGRmLWIzODgtNDJhZC1hOTcyLTEzNmI4MGM0MjhkNSIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.YiPskoNWhSYrtCSlh3pfWpx96oV5_V1r9jCK06aZ5Zs
+echo "K_LEN=${#K}"
+echo "=== ONE REQUEST, FULL OUTPUT ==="
+curl -sS -m 25 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $K" \
+  -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"Reply exactly: STRICT_TEST"}],"max_tokens":20}' \
+  -D /tmp/hdrs.txt -o /tmp/body.txt -w "HTTP_CODE=%{http_code}\n"
+echo "--- HEADERS ---"; cat /tmp/hdrs.txt | head -8
+echo "--- BODY (full) ---"; cat /tmp/body.txt
+echo
+echo "=== SECOND REQUEST (same) ==="
+curl -sS -m 25 -X POST "https://api-prod1.gmi-ie.com/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $K" \
+  -d '{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"hi"}],"max_tokens":3}' \
+  -o /tmp/b2.txt -w "HTTP_CODE=%{http_code}\n"
+cat /tmp/b2.txt
+echo
+echo "===P31_END==="
 sleep 900
