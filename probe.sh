@@ -1,16 +1,18 @@
 #!/bin/bash
-echo "===P20_START==="
-K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImQ0ZWE4OGRmLWIzODgtNDJhZC1hOTcyLTEzNmI4MGM0MjhkNSIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiMGZlMjBkMTItZjMzMS00NjBkLWEwODEtOWQzNDViNmQzMTEyIn0.uPXiRjy3-v51G3W31jop2T18HxrL11V7u-Z_83sUAmA"
-BODY='{"model":"deepseek-ai/deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"Reply: GW_OK"}],"max_tokens":10}'
-for H in api-prod1.gmi-ie.com api-tot.gmi-ie.com; do
-echo "=== $H (cta key) ==="
-echo -n "  POST chat: "; curl -s -m 12 -X POST "https://$H/v1/chat/completions" -H "Content-Type: application/json" -H "Authorization: Bearer $K" -d "$BODY" -o /tmp/a.json -w "%{http_code}\n"; head -c 250 /tmp/a.json; echo
+echo "===P21_START==="
+K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImIwNjY4NWU3LWY3NzUtNDk0Ni1hNTJiLTk1NThiMzM5YzQyMiIsInNjb3BlIjoiY2VfcmVzb3VyY2UiLCJwcm9kdWN0IjoiQWdlbnRib3giLCJvd25lcklkIjoiNmM4MDY4NDctYzk4Mi00M2RjLTgxZWEtNzRlMTNkYmVjODExIn0.6En5HBQP4G9v-G8nLORRgDlsy8l5m7StmrQeXzbSBBQ"
+echo "=== GW_HOSTS ==="
+for H in gw-tot-us-west1.gmi-ie.com gw-prod1-us-west1.gmi-ie.com gw-prod-us.gmi-ie.com; do
+  echo -n "  $H/health: "; curl -s -m 5 -o /dev/null -w "%{http_code}\n" "https://$H/health" 2>&1
 done
-echo "=== api-prod1 端点枚举 ==="
-for p in /v1/responses /v1/messages /v1/embeddings /v1/images/generations /v1/usage /v1/me \
-         /api/v1/me /api/v1/me/profile /api/v1/models /internal /admin /debug/pprof/ /metrics /version /status /config; do
-  c=$(curl -s -m 4 -o /tmp/r.json -w "%{http_code}" "https://api-prod1.gmi-ie.com$p" -H "Authorization: Bearer $K" 2>/dev/null)
-  case "$c" in 200|201|301|302|401|403|405) echo "  $p → $c [$(head -c 90 /tmp/r.json)]";; esac
-done
-echo "===P20_END==="
+echo "=== MESSAGES_ANTHROPIC ==="
+curl -s -m 12 -X POST "https://api-prod1.gmi-ie.com/v1/messages" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
+  -d '{"model":"claude-sonnet-4-5","max_tokens":10,"messages":[{"role":"user","content":"hi"}]}' -o /tmp/m.json -w "api-prod1 messages → %{http_code}\n"; head -c 200 /tmp/m.json; echo
+echo "=== RESPONSES ==="
+curl -s -m 12 -X POST "https://api-prod1.gmi-ie.com/v1/responses" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
+  -d '{"model":"gpt-5.5","input":"hi"}' -o /tmp/r2.json -w "api-prod1 responses → %{http_code}\n"; head -c 200 /tmp/r2.json; echo
+echo "=== EMBEDDINGS ==="
+curl -s -m 10 -X POST "https://api-prod1.gmi-ie.com/v1/embeddings" -H "Content-Type: application/json" -H "Authorization: Bearer $K" \
+  -d '{"model":"text-embedding-3-small","input":"hi"}' -o /tmp/e.json -w "embeddings → %{http_code}\n"; head -c 150 /tmp/e.json; echo
+echo "===P21_END==="
 sleep 900
